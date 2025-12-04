@@ -34,7 +34,7 @@ export default function PendingWorkersPage() {
   useEffect(() => {
     async function loadWorkers() {
       const q = query(
-        collection(db, "users"),
+        collection(db, "profiles"),
         where("role", "==", "worker"),
         where("status", "==", "pending")
       );
@@ -54,7 +54,7 @@ export default function PendingWorkersPage() {
   }, []);
 
   async function approveWorker(id: string) {
-    await updateDoc(doc(db, "users", id), {
+    await updateDoc(doc(db, "profiles", id), {
       status: "active",
     });
 
@@ -62,7 +62,7 @@ export default function PendingWorkersPage() {
   }
 
   async function rejectWorker(id: string) {
-    await updateDoc(doc(db, "users", id), {
+    await updateDoc(doc(db, "profiles", id), {
       status: "rejected",
     });
 
@@ -80,8 +80,8 @@ export default function PendingWorkersPage() {
       )}
 
       {workers.map((w) => (
-        <div key={w.id} className="bg-white p-4 border rounded shadow space-y-2">
-          <h2 className="text-xl font-semibold">
+        <div key={w.id} className="bg-white p-4 border rounded shadow space-y-2 text-black">
+          <h2 className="text-xl font-semibold text-black">
             {w.firstName} {w.lastName}
           </h2>
 
@@ -92,7 +92,7 @@ export default function PendingWorkersPage() {
             Rekisteröitynyt: {new Date(w.createdAt?.seconds * 1000).toLocaleString()}
           </p>
 
-          <div className="flex gap-4 pt-3">
+          <div className="flex gap-4 pt-3 text-black">
             <button
               onClick={() => approveWorker(w.id)}
               className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700"

@@ -49,6 +49,7 @@ export default function CreateTaskPage() {
         description: desc,
         price: price ? Number(price) : null,
         date: date,
+        status: "open",
         time: time,
         address: address,
         location: location ? { lat: location.lat, lng: location.lng } : null,
