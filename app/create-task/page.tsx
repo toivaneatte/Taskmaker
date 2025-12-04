@@ -38,6 +38,11 @@ export default function CreateTaskPage() {
     e.preventDefault();
     setMsg("");
 
+    if (!user) {
+      setMsg("Virhe: käyttäjä ei ole kirjautunut");
+      return;
+    }
+
     try {
       await addDoc(collection(db, "tasks"), {
         title: title,
@@ -54,8 +59,9 @@ export default function CreateTaskPage() {
       setMsg("Työ luotu onnistuneesti!");
 
       setTimeout(() => router.push("/dashboard"), 1200);
-    } catch (error: any) {
-      setMsg("Virhe: " + error.message);
+    } catch (error: unknown) {
+      const errorMsg = error instanceof Error ? error.message : "Tuntematon virhe";
+      setMsg("Virhe: " + errorMsg);
     }
   }
 
@@ -143,7 +149,9 @@ export default function CreateTaskPage() {
         <div>
           <label className="block mb-2 font-semibold">Valitse tarkka sijainti kartalta</label>
 
-          <MapPicker onSelect={(pos) => setLocation(pos)} />
+          <div style={{ height: "400px", width: "100%", borderRadius: "8px", overflow: "hidden" }}>
+            <MapPicker onSelect={(pos) => setLocation(pos)} />
+          </div>
 
           {location && (
             <p className="text-sm text-gray-700 mt-2">
