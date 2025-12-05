@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useUser } from "@/hooks/useUser";
 import { useProfile } from "@/hooks/useProfile";
+import LogoutButton from "@/components/LogoutButton";
 
 export default function AdminDashboard() {
   const user = useUser();
@@ -61,6 +62,8 @@ export default function AdminDashboard() {
         >
           👤 Kaikki käyttäjät
         </a>
+        {/* Logout kaikille */}
+      <LogoutButton />
 
       </div>
     </div>
