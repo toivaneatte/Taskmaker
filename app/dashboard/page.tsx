@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useUser } from "@/hooks/useUser";
 import { useProfile } from "@/hooks/useProfile";
-import LogoutButton from "@/components/LogoutButton";
+import PremiumHeader from "@/components/PremiumHeader";
 
 // Worker imports (siirretty YLÖS → tärkeää!)
 import { db } from "@/lib/firebase";
@@ -44,22 +44,36 @@ export default function DashboardPage() {
   // TYÖNTEKIJÄ ODOTTAA HYVÄKSYNTÄÄ
   if (profile.status === "pending" && profile.role === "worker") {
     return (
-      <div className="p-8 text-center">
-        <h1 className="text-2xl font-bold mb-4">Tili odottaa hyväksyntää</h1>
-        <p>Moderaattori tarkistaa tietosi pian.</p>
-        <LogoutButton />
-      </div>
+      <>
+        <PremiumHeader showNav={false} />
+        <div className="min-h-screen flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full text-center">
+            <div className="w-20 h-20 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <span className="text-4xl">⏳</span>
+            </div>
+            <h1 className="text-3xl font-bold text-gray-900 mb-4">Tili odottaa hyväksyntää</h1>
+            <p className="text-gray-600 mb-6">Moderaattori tarkistaa tietosi pian. Saat ilmoituksen kun tilisi on aktivoitu.</p>
+          </div>
+        </div>
+      </>
     );
   }
 
   // TYÖNTEKIJÄ HYLÄTTY
   if (profile.status === "rejected" && profile.role === "worker") {
     return (
-      <div className="p-8 text-center">
-        <h1 className="text-2xl font-bold mb-4">Tili hylätty</h1>
-        <p>Ota yhteyttä tukeen, jos kyseessä on virhe.</p>
-        <LogoutButton />
-      </div>
+      <>
+        <PremiumHeader showNav={false} />
+        <div className="min-h-screen flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full text-center">
+            <div className="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <span className="text-4xl">❌</span>
+            </div>
+            <h1 className="text-3xl font-bold text-gray-900 mb-4">Tili hylätty</h1>
+            <p className="text-gray-600 mb-6">Ota yhteyttä tukeen, jos kyseessä on virhe.</p>
+          </div>
+        </div>
+      </>
     );
   }
 
@@ -106,9 +120,32 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* Logout kaikille */}
-      <LogoutButton />
-    </div>
+function DashboardCard({ title, description, icon, href, gradient }: DashboardCardProps) {
+  return (
+    <a
+      href={href}
+      className="block bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden group"
+    >
+      <div className={`h-32 bg-gradient-to-br ${gradient} flex items-center justify-center`}>
+        <span className="text-6xl transform group-hover:scale-110 transition-transform">
+          {icon}
+        </span>
+      </div>
+      <div className="p-6">
+        <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-indigo-600 transition-colors">
+          {title}
+        </h3>
+        <p className="text-gray-600">{description}</p>
+      </div>
+      <div className="px-6 pb-6">
+        <span className="inline-flex items-center text-indigo-600 font-semibold group-hover:text-indigo-700">
+          Avaa
+          <svg className="w-5 h-5 ml-2 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+          </svg>
+        </span>
+      </div>
+    </a>
   );
 }
 
