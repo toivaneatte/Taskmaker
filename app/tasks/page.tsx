@@ -15,6 +15,9 @@ type Task = {
   time: string;
   address: string;
   location?: { lat: number; lng: number } | null;
+  status?: string;
+  workerId?: string;
+  workerName?: string;
 };
 
 export default function MyTasksPage() {
@@ -70,6 +73,9 @@ export default function MyTasksPage() {
             time: data.time || "",
             address: data.address || "",
             location: data.location || null,
+            status: data.status || "open",
+            workerId: data.workerId || undefined,
+            workerName: data.workerName || undefined,
           };
         }).sort((a, b) => {
           // Sort by date descending in JavaScript as temporary workaround
@@ -110,8 +116,27 @@ export default function MyTasksPage() {
 
       {tasks.map((task) => (
         <div key={task.id} className="border p-4 rounded shadow-sm bg-white flex flex-col">
+          <div className="flex justify-between items-start mb-2">
+            <h2 className="text-xl font-bold text-black underline">{task.title}</h2>
 
-          <h2 className="text-xl font-bold text-black underline">{task.title}</h2>
+            {/* STATUS BADGE */}
+            {task.status === "open" && (
+              <span className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-medium">
+                Avoin
+              </span>
+            )}
+            {task.status === "assigned" && (
+              <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">
+                Otettu vastaan
+              </span>
+            )}
+            {task.status === "completed" && (
+              <span className="px-3 py-1 bg-gray-100 text-gray-800 rounded-full text-xs font-medium">
+                Valmis
+              </span>
+            )}
+          </div>
+
           <p className="text-gray-700 mb-2 text-black">{task.description}</p>
 
           <div className="text-sm space-y-1 text-black">
@@ -121,6 +146,13 @@ export default function MyTasksPage() {
 
             {task.price !== null && (
               <p><strong>Hinta:</strong> {task.price} €</p>
+            )}
+
+            {/* NÄYTÄ TYÖNTEKIJÄ */}
+            {task.workerName && (
+              <p className="mt-2 p-2 bg-blue-50 rounded border border-blue-200">
+                <strong>Työntekijä:</strong> {task.workerName}
+              </p>
             )}
 
             {task.location && (
@@ -136,12 +168,21 @@ export default function MyTasksPage() {
             )}
           </div>
 
-          <button
-            onClick={() => handleDeleteTask(task.id)}
-            className="mt-auto self-end bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 hover:scale-105 cursor-pointer transition"
-          >
-            Poista
-          </button>
+          <div className="mt-4 flex gap-3">
+            <button
+              onClick={() => router.push(`/task/${task.id}`)}
+              className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+            >
+              Katso tarkemmin
+            </button>
+
+            <button
+              onClick={() => handleDeleteTask(task.id)}
+              className="ml-auto bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 hover:scale-105 cursor-pointer transition"
+            >
+              Poista
+            </button>
+          </div>
         </div>
       ))}
     </div>
