@@ -91,6 +91,13 @@ export default function DashboardPage() {
       {profile.role === "worker" && profile.status === "active" && (
         <div className="space-x-4">
           <a
+            href="/ongoing-tasks"
+            className="px-4 py-2 bg-orange-600 text-white rounded hover:bg-orange-700"
+          >
+            Meneillään olevat työt
+          </a>
+
+          <a
             href="/available-tasks"
             className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700"
           >
