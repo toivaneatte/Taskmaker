@@ -69,13 +69,9 @@ export default function DashboardPage() {
       return;
 
     }
+  }, [user, profile]);
 
-  }, [user, profile, router]);
-
- 
-
-  // Odotetaan käyttäjän ja profiilin latausta
-
+  // LODATAAN
   if (user === undefined || !profile) {
 
     return <p className="p-8">Ladataan...</p>;
