@@ -34,7 +34,7 @@ export default function DashboardPage() {
       router.push("/admin/dashboard");
       return;
     }
-  }, [user, profile]);
+  }, [user, profile, router]);
 
   // LODATAAN
   if (user === undefined || !profile) {
