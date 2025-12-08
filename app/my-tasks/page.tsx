@@ -6,7 +6,8 @@ import { useUser } from "@/hooks/useUser";
 import { useProfile } from "@/hooks/useProfile";
 import { db } from "@/lib/firebase";
 import { collection, query, where, getDocs, updateDoc, doc } from "firebase/firestore";
-import HeaderDashboardButton from "@/components/HeaderDashboardButton";
+import PremiumHeader from "@/components/PremiumHeader";
+import TaskCard from "@/components/TaskCard";
 
 interface Task {
   id: string;
@@ -106,88 +107,66 @@ export default function MyTasksPage() {
     }
   }
 
-  if (loading) return <p className="p-8">Ladataan...</p>;
+  if (loading) {
+    return (
+      <>
+        <PremiumHeader />
+        <div className="flex items-center justify-center min-h-screen">
+          <div className="text-center">
+            <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+            <p className="text-white text-lg font-semibold">Ladataan töitä...</p>
+          </div>
+        </div>
+      </>
+    );
+  }
 
   return (
-    <div className="p-8 max-w-4xl mx-auto space-y-6">
-      <HeaderDashboardButton />
-
-      <h1 className="text-3xl font-bold">Omat työt</h1>
-
-      {tasks.length === 0 && (
-        <div className="bg-white p-6 border rounded shadow text-black">
-          <p>Et ole vielä ottanut yhtään työtä vastaan.</p>
-          <a
-            href="/available-tasks"
-            className="mt-4 inline-block px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700"
-          >
-            Selaa avoimia töitä
-          </a>
-        </div>
-      )}
-
-      {tasks.map((task) => (
-        <div
-          key={task.id}
-          className="bg-white p-6 border rounded shadow space-y-3 text-black"
-        >
-          <div className="flex justify-between items-start">
-            <h2 className="text-2xl font-semibold">{task.title}</h2>
-
-            {/* STATUS BADGE */}
-            {task.status === "assigned" && (
-              <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium">
-                Käynnissä
-              </span>
-            )}
-            {task.status === "completed" && (
-              <span className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium">
-                Valmis
-              </span>
-            )}
+    <>
+      <PremiumHeader />
+      <div className="min-h-screen p-4 sm:p-8">
+        <div className="max-w-7xl mx-auto">
+          {/* Header */}
+          <div className="bg-white rounded-2xl shadow-xl p-8 mb-8">
+            <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent mb-2">
+              Omat työt 💼
+            </h1>
+            <p className="text-gray-600 text-lg">
+              {tasks.length} {tasks.length === 1 ? "työ" : "työtä"} yhteensä
+            </p>
           </div>
 
-          <p className="text-gray-700">{task.description}</p>
-
-          <div className="grid grid-cols-2 gap-4 text-sm">
-            <div>
-              <span className="font-semibold">Päivä:</span> {task.date}
-            </div>
-            <div>
-              <span className="font-semibold">Aika:</span> {task.time}
-            </div>
-          </div>
-
-          <div className="text-sm">
-            <span className="font-semibold">Osoite:</span> {task.address}
-          </div>
-
-          {task.price && (
-            <div className="text-lg font-bold text-green-600">
-              Hinta: {task.price} €
+          {/* Empty State */}
+          {tasks.length === 0 && (
+            <div className="bg-white rounded-2xl shadow-xl p-12 text-center">
+              <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <span className="text-5xl">📭</span>
+              </div>
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">Ei vielä töitä</h2>
+              <p className="text-gray-600 mb-6">Et ole vielä ottanut yhtään työtä vastaan.</p>
+              <button
+                onClick={() => router.push("/available-tasks")}
+                className="px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-500 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all"
+              >
+                Selaa avoimia töitä
+              </button>
             </div>
           )}
 
-          <div className="flex gap-3 pt-3">
-            <button
-              onClick={() => router.push(`/task/${task.id}`)}
-              className="px-4 py-2 bg-gray-600 text-white rounded hover:bg-gray-700"
-            >
-              Katso tarkemmin
-            </button>
-
-            {task.status === "assigned" && (
-              <button
-                onClick={() => handleCompleteTask(task.id)}
-                disabled={completingId === task.id}
-                className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 disabled:bg-gray-400"
-              >
-                {completingId === task.id ? "Merkitään..." : "Merkitse valmiiksi"}
-              </button>
-            )}
+          {/* Tasks Grid */}
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {tasks.map((task) => (
+              <TaskCard
+                key={task.id}
+                task={task}
+                onComplete={handleCompleteTask}
+                showActions={true}
+                actionType="worker"
+              />
+            ))}
           </div>
         </div>
-      ))}
-    </div>
+      </div>
+    </>
   );
 }

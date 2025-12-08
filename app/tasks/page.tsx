@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { db } from "@/lib/firebase";
-import { collection, query, where, getDocs, orderBy, deleteDoc, doc } from "firebase/firestore";
+import { collection, query, where, getDocs, deleteDoc, doc } from "firebase/firestore";
 import { useUser } from "@/hooks/useUser";
 import { useRouter } from "next/navigation";
+import PremiumHeader from "@/components/PremiumHeader";
+import TaskCard from "@/components/TaskCard";
 
 type Task = {
   id: string;
@@ -26,7 +28,7 @@ export default function MyTasksPage() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // POISTAN TYÖN
+  // POISTA TYÖ
   async function handleDeleteTask(taskId: string) {
     if (!confirm("Haluatko varmasti poistaa tämän työn?")) return;
 
@@ -51,17 +53,12 @@ export default function MyTasksPage() {
 
     async function fetchTasks() {
       try {
-        console.log("Fetching tasks for user:", user.uid);
-        
         const q = query(
           collection(db, "tasks"),
           where("userId", "==", user!.uid)
         );
 
         const snapshot = await getDocs(q);
-        console.log("Query result count:", snapshot.size);
-        console.log("Query snapshot docs:", snapshot.docs.map(doc => ({ id: doc.id, data: doc.data() })));
-
         const result: Task[] = snapshot.docs.map((doc) => {
           const data = doc.data();
           return {
@@ -78,18 +75,13 @@ export default function MyTasksPage() {
             workerName: data.workerName || undefined,
           };
         }).sort((a, b) => {
-          // Sort by date descending in JavaScript as temporary workaround
           return new Date(b.date).getTime() - new Date(a.date).getTime();
         });
 
-        console.log("Mapped tasks:", result);
         setTasks(result);
         setLoading(false);
       } catch (error) {
         console.error("Error fetching tasks:", error);
-        if (error instanceof Error) {
-          console.error("Error message:", error.message);
-        }
         setLoading(false);
       }
     }
@@ -98,93 +90,65 @@ export default function MyTasksPage() {
   }, [user]);
 
   if (user === undefined || loading) {
-    return <p className="p-8">Ladataan...</p>;
-  }
-
-  if (tasks.length === 0) {
     return (
-      <div className="p-8">
-        <h1 className="text-2xl font-bold mb-4 text-white">Omat työni</h1>
-        <p className="text-white">Sinulla ei ole vielä yhtään luotua työtä.</p>
-      </div>
+      <>
+        <PremiumHeader />
+        <div className="flex items-center justify-center min-h-screen">
+          <div className="text-center">
+            <div className="w-16 h-16 border-4 border-purple-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+            <p className="text-white text-lg font-semibold">Ladataan töitä...</p>
+          </div>
+        </div>
+      </>
     );
   }
 
   return (
-    <div className="p-6 max-w-3xl mx-auto space-y-6">
-      <h1 className="text-3xl font-bold text-black">Omat työni</h1>
-
-      {tasks.map((task) => (
-        <div key={task.id} className="border p-4 rounded shadow-sm bg-white flex flex-col">
-          <div className="flex justify-between items-start mb-2">
-            <h2 className="text-xl font-bold text-black underline">{task.title}</h2>
-
-            {/* STATUS BADGE */}
-            {task.status === "open" && (
-              <span className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-medium">
-                Avoin
-              </span>
-            )}
-            {task.status === "assigned" && (
-              <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">
-                Otettu vastaan
-              </span>
-            )}
-            {task.status === "completed" && (
-              <span className="px-3 py-1 bg-gray-100 text-gray-800 rounded-full text-xs font-medium">
-                Valmis
-              </span>
-            )}
+    <>
+      <PremiumHeader />
+      <div className="min-h-screen p-4 sm:p-8">
+        <div className="max-w-7xl mx-auto">
+          {/* Header */}
+          <div className="bg-white rounded-2xl shadow-xl p-8 mb-8">
+            <h1 className="text-4xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent mb-2">
+              Omat työni 📋
+            </h1>
+            <p className="text-gray-600 text-lg">
+              {tasks.length} {tasks.length === 1 ? "työ" : "työtä"} julkaistu
+            </p>
           </div>
 
-          <p className="text-gray-700 mb-2 text-black">{task.description}</p>
+          {/* Empty State */}
+          {tasks.length === 0 && (
+            <div className="bg-white rounded-2xl shadow-xl p-12 text-center">
+              <div className="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <span className="text-5xl">📭</span>
+              </div>
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">Ei vielä töitä</h2>
+              <p className="text-gray-600 mb-6">Aloita luomalla ensimmäinen työsi!</p>
+              <button
+                onClick={() => router.push("/create-task")}
+                className="px-6 py-3 bg-gradient-to-r from-blue-500 to-cyan-500 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all"
+              >
+                Luo työ
+              </button>
+            </div>
+          )}
 
-          <div className="text-sm space-y-1 text-black">
-            <p><strong>Päivä:</strong> {task.date}</p>
-            <p><strong>Aika:</strong> {task.time}</p>
-            <p><strong>Osoite:</strong> {task.address}</p>
-
-            {task.price !== null && (
-              <p><strong>Hinta:</strong> {task.price} €</p>
-            )}
-
-            {/* NÄYTÄ TYÖNTEKIJÄ */}
-            {task.workerName && (
-              <p className="mt-2 p-2 bg-blue-50 rounded border border-blue-200">
-                <strong>Työntekijä:</strong> {task.workerName}
-              </p>
-            )}
-
-            {task.location && (
-              <p className="mt-2">
-                <a
-                  href={`https://www.google.com/maps?q=${task.location.lat},${task.location.lng}`}
-                  target="_blank"
-                  className="text-blue-600 underline"
-                >
-                  Näytä kartalla
-                </a>
-              </p>
-            )}
-          </div>
-
-          <div className="mt-4 flex gap-3">
-            <button
-              onClick={() => router.push(`/task/${task.id}`)}
-              className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-            >
-              Katso tarkemmin
-            </button>
-
-            <button
-              onClick={() => handleDeleteTask(task.id)}
-              className="ml-auto bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 hover:scale-105 cursor-pointer transition"
-            >
-              Poista
-            </button>
+          {/* Tasks Grid */}
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {tasks.map((task) => (
+              <TaskCard
+                key={task.id}
+                task={task}
+                onDelete={handleDeleteTask}
+                showActions={true}
+                actionType="customer"
+              />
+            ))}
           </div>
         </div>
-      ))}
-    </div>
+      </div>
+    </>
   );
 }
