@@ -5,7 +5,15 @@ import { useRouter } from "next/navigation";
 import { useUser } from "@/hooks/useUser";
 import { useProfile } from "@/hooks/useProfile";
 import { db } from "@/lib/firebase";
-import { collection, getDocs, query, where, orderBy } from "firebase/firestore";
+import {
+  collection,
+  getDocs,
+  query,
+  where,
+  orderBy,
+  updateDoc,
+  doc
+} from "firebase/firestore";
 
 export default function AvailableTasksPage() {
   const user = useUser();
@@ -15,39 +23,37 @@ export default function AvailableTasksPage() {
   const [tasks, setTasks] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // KÄYTTÄJÄN ROLLI JA STATUS TARKISTUS
+  // 🔐 KÄYTTÄJÄN ROLLI JA STATUS TARKISTUS
   useEffect(() => {
     if (user === undefined) return;
 
-    // ei kirjautunut
     if (user === null) {
       router.push("/auth/login");
       return;
     }
 
-    // jos ei työntekijä
     if (profile && profile.role !== "worker") {
       router.push("/dashboard");
       return;
     }
 
-    // jos työntekijä mutta ei hyväksytty
     if (profile && profile.status !== "active") {
       router.push("/dashboard");
       return;
     }
   }, [user, profile, router]);
 
-  // HAE AVOIMET TYÖT
+  // 🔍 HAE AVOIMET TYÖT
   useEffect(() => {
     async function loadTasks() {
       const q = query(
         collection(db, "tasks"),
-        where("status", "==", "open"), // työ on avoin
-        orderBy("createdAt", "desc")   // uusimmat ensin
+        where("status", "==", "open"),
+        orderBy("createdAt", "desc")
       );
 
       const snap = await getDocs(q);
+
       const result = snap.docs.map((d) => ({
         id: d.id,
         ...d.data(),
@@ -60,6 +66,24 @@ export default function AvailableTasksPage() {
     loadTasks();
   }, []);
 
+  // 🔥 VARAA TYÖ
+  async function handleAccept(taskId: string) {
+    if (!user) return;
+
+    try {
+      await updateDoc(doc(db, "tasks", taskId), {
+        status: "in_progress",
+        acceptedBy: user.uid,
+        acceptedAt: new Date(),
+      });
+
+      // Poista varattu työ listan näkyvistä
+      setTasks((prev) => prev.filter((t) => t.id !== taskId));
+    } catch (err: any) {
+      console.error("Varausvirhe:", err.message);
+    }
+  }
+
   if (loading) return <p className="p-8">Ladataan...</p>;
 
   return (
@@ -67,7 +91,7 @@ export default function AvailableTasksPage() {
       <h1 className="text-3xl font-bold">Avoimet työt</h1>
 
       {tasks.length === 0 && (
-        <p className="text-black">Ei avoimia töitä tällä hetkellä.</p>
+        <p className="text-white">Ei avoimia töitä tällä hetkellä.</p>
       )}
 
       {tasks.map((task) => (
@@ -87,12 +111,23 @@ export default function AvailableTasksPage() {
             <p><strong>Hinta:</strong> {task.price} €</p>
           )}
 
-          <button
-            onClick={() => router.push(`/task/${task.id}`)}
-            className="mt-3 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-          >
-            Katso tarkemmin
-          </button>
+          <div className="flex gap-3 mt-3">
+            {/* 🔥 VARAUSNAPPI */}
+            <button
+              onClick={() => handleAccept(task.id)}
+              className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700"
+            >
+              Varaa työ
+            </button>
+
+            <button
+              onClick={() => router.push(`/task/${task.id}`)}
+              className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+            >
+              Katso tarkemmin
+            </button>
+          </div>
+
         </div>
       ))}
     </div>
